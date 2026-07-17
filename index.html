@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purrfile</title>
+<link rel="icon" href='data:image/svg+xml,
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<text y=".9em" font-size="90">🐱</text>
+</svg>'>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-mark">
+    <img src="logo.png" alt="Purrfile" class="splash-logo">
+  </div>
+  <div class="splash-word">Purrfile</div>
+  <div class="splash-tagline">Your profile, your vibe.</div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="logo">
+      <img src="logo.png" alt="Purrfile" class="logo-mark">
+      <span class="logo-word">Purrfile</span>
+    </div>
+    <div class="theme-toggle">
+      <div class="toggle-pill active">Light</div>
+      <div class="toggle-pill">Dark</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="editor">
+      <div class="eyebrow">CUSTOMIZE YOUR PROFILE</div>
+      <h1>Visualize the profile you want to have.</h1>
+      <p class="sub">Try out different photos, bios, and highlights until you find the perfect style. Find the perfect combination to make your profile look exactly the way you imagine it.</p>
+
+      <div class="field-group">
+        <label class="field-label">PROFILE PHOTO</label>
+        <div class="upload-photo-row">
+          <div class="upload-circle" id="avatarPreview"></div>
+          <button class="upload-btn" id="avatarBtn">Choose photo</button>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">USERNAME</label>
+        <input class="text-input" id="usernameInput" value="minimalmood" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">DISPLAY NAME</label>
+        <input class="text-input" id="displayNameInput" value="Lun ☁️" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">BIO</label>
+        <textarea class="text-input" id="bioInput">creating little things ✨ 
+digital diary ☁️ </textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Stats</label>
+        <div class="stats-row">
+          <div class="stat-input-group">
+            <label>POSTS</label>
+            <input class="stat-input" id="postsCountInput" value="128">
+          </div>
+          <div class="stat-input-group">
+            <label>FOLLOWERS</label>
+            <input class="stat-input" id="followersInput" value="2,4k">
+          </div>
+          <div class="stat-input-group">
+            <label>FOLLOWING</label>
+            <input class="stat-input" id="followingInput" value="310">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">HIGHLIGHTS</label>
+        <div class="highlights-list" id="highlightsList"></div>
+        <input type="file" id="highlightInput" accept="image/*" style="display:none">
+        <button class="add-highlight-btn" id="addHighlightBtn" style="margin-top:10px;">+ Add highlight</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">POST GRID</label>
+        <div class="switch-row">
+          <div class="switch-row-text">
+            <span class="switch-title">Show posts</span>
+            <span class="switch-sub">Turn it off if you want your profile to have no posts</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showPostsToggle" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview">
+      <div>
+        <div class="phone" id="phoneCapture">
+          <div class="ig-header">
+            <span id="preview-username" class="ig-username-header">minimalmood</span>
+            <div class="ig-header-icons">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </div>
+          </div>
+          <div class="ig-profile-row">
+            <div class="ig-avatar" id="preview-avatar"></div>
+            <div class="ig-stats-col">
+              <div class="ig-name" id="preview-displayname">Lun ☁️</div>
+              <div class="ig-stats">
+                <div class="ig-stat"><b id="preview-posts-count">128</b><span>posts</span></div>
+                <div class="ig-stat"><b id="preview-followers">2,4k</b><span>followers</span></div>
+                <div class="ig-stat"><b id="preview-following">310</b><span>following</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="ig-bio-block">
+            <div class="ig-bio" id="preview-bio">creating little things<br>digital diary ☁️</div>
+          </div>
+          <div class="ig-action-buttons">
+            <div class="ig-btn ig-btn-edit">Edit profile</div>
+            <div class="ig-btn ig-btn-share">Share profile</div>
+            <div class="ig-btn ig-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+          </div>
+          <div class="ig-highlights" id="preview-highlights"></div>
+          <div class="ig-tabs">
+            <div class="ig-tab active">▦</div>
+            <div class="ig-tab">▷</div>
+            <div class="ig-tab">◇</div>
+          </div>
+          <div id="preview-posts-area">
+            <div class="ig-grid">
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+            </div>
+          </div>
+        </div>
+        <div class="download-row">
+          <button class="download-btn" id="downloadBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+            Download capture
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
