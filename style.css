@@ -141,6 +141,12 @@
     border-bottom: 1px solid var(--line);
   }
 
+  .header-toggles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .logo {
     display: flex;
     align-items: center;
@@ -268,16 +274,21 @@
     display: block;
   }
 
-   .ig-highlight-circle img,
-   .ig-avatar img{
+   .ig-highlight-circle img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    border-radius:50%;
+}
+
+   .ig-avatar img {
     width:100%;
     height:100%;
     object-fit:cover;
     display:block;
 
     border-radius:50%;
-
-    border:2px solid var(--ig-bg);
 }
 
   .upload-btn {
@@ -440,7 +451,7 @@
     border-radius: 50%;
     background: linear-gradient(135deg, var(--clay-soft), var(--sage));
     flex-shrink: 0;
-    border: 2px solid #C8C8C8;
+    border: none;
     box-shadow: none;
     overflow: hidden;
   }
@@ -483,10 +494,16 @@
     display:flex;
     justify-content:center;
     align-items:center;
-    background: linear-gradient(135deg, #DCD3C4, #B8C4AE);
+    background: var(--ig-bg);
     border: 2px solid #C8C8C8;
+    padding: 2px;
     margin-bottom: 6px;
     overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .ig-highlight-circle:empty {
+    background: linear-gradient(135deg, #DCD3C4, #B8C4AE);
   }
 
   .ig-highlight span { font-size: 14.5px; color: var(--ig-text); display: flex;
@@ -698,14 +715,88 @@
 
   .ig-tab {
     flex: 1;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 15px 0;
-    font-size: 16px;
     color: var(--ig-text-soft);
     border-bottom: 1.5px solid transparent;
   }
 
+  .ig-tab svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
   .ig-tab.active { color: var(--ig-text); border-color: var(--ig-text); }
+
+  /* ---- Editor: posts grid dynamic list ---- */
+  .posts-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .post-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #EFEAE0;
+    border: 1px solid var(--line);
+    cursor: grab;
+  }
+
+  .post-item.dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+  }
+
+  .post-item.drag-over {
+    outline: 2px solid var(--clay);
+    outline-offset: -2px;
+  }
+
+  .post-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .post-item-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(26,26,26,0.65);
+    color: #FFF;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .post-item-remove:hover { background: var(--clay); }
+
+  .post-item-order {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    background: rgba(26,26,26,0.55);
+    color: #FFF;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 100px;
+  }
 
   .ig-grid {
     display: grid;
@@ -714,11 +805,18 @@
   }
 
   .ig-grid div {
-    aspect-ratio: 1;
+    aspect-ratio: 3 / 4;
     background: linear-gradient(135deg, #EDE7DA, #DCD3C4);
   }
   .ig-grid div:nth-child(3n+2) { background: linear-gradient(135deg, #E8C4C8, #DCD3C4); }
   .ig-grid div:nth-child(3n) { background: linear-gradient(135deg, #C4D0BB, #DCD3C4); }
+
+  .ig-grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
   .download-row {
     display: flex;
@@ -756,7 +854,8 @@
   }
 
   @media (max-width: 480px) {
-    header { padding: 14px 16px; }
+    header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+    .header-toggles { flex-wrap: wrap; gap: 8px; }
     .logo-word { font-size: 17px; }
     .theme-toggle { padding: 4px; }
     .toggle-pill { padding: 5px 11px; font-size: 12px; }
@@ -793,7 +892,8 @@
     .ig-highlight-circle { width: 54px; height: 54px; }
     .ig-highlight span { font-size: 10.5px; }
 
-    .ig-tab { padding: 10px 0; font-size: 12px; }
+    .ig-tab { padding: 10px 0; }
+    .ig-tab svg { width: 18px; height: 18px; }
 
     .no-posts-block { padding: 36px 16px 44px; }
     .no-posts-icon { width: 56px; height: 56px; margin-bottom: 12px; }

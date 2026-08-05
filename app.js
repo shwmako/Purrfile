@@ -7,13 +7,47 @@
   let nextHighlightId = 4;
 
   // ============ TOGGLE CLARO/OSCURO DEL PREVIEW ============
-  const pills = document.querySelectorAll('.toggle-pill');
-  pills.forEach(pill => {
+  const themeToggleEls = document.querySelectorAll('.theme-toggle:not(#viewModeToggle) .toggle-pill');
+  themeToggleEls.forEach(pill => {
     pill.addEventListener('click', () => {
-      pills.forEach(p => p.classList.remove('active'));
+      themeToggleEls.forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
       const isDark = pill.textContent.trim() === 'Dark';
       document.body.classList.toggle('dark-preview', isDark);
+    });
+  });
+
+  // ============ TOGGLE VISTA: PROPIETARIO / VISITANTE ============
+  const viewModeToggle = document.getElementById('viewModeToggle');
+  const viewModePills = viewModeToggle.querySelectorAll('.toggle-pill');
+  const previewActionButtons = document.getElementById('preview-action-buttons');
+  const previewReelsTab = document.getElementById('preview-reels-tab');
+
+  function renderActionButtons(mode) {
+    if (mode === 'visitor') {
+      previewActionButtons.innerHTML = `
+        <div class="ig-btn ig-btn-edit">Follow</div>
+        <div class="ig-btn ig-btn-share">Message</div>
+      `;
+      previewReelsTab.style.display = 'none';
+    } else {
+      previewActionButtons.innerHTML = `
+        <div class="ig-btn ig-btn-edit">Edit profile</div>
+        <div class="ig-btn ig-btn-share">Share profile</div>
+        <div class="ig-btn ig-btn-icon" id="preview-people-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+  <path d="M4 14V8a1 1 0 0 1 2 0v6a1 1 0 1 1-2 0Z" />
+  <path d="M8 10a1 1 0 1 1 0 2H2a1 1 0 1 1 0-2h6Zm9.5-2.5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Zm2 0a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm-4.501 5.667c3.147 0 5.945 1.495 7.61 3.801.889 1.231.185 2.837-1.18 3.215-1.34.372-3.549.817-6.429.817-2.878 0-5.091-.447-6.44-.822-1.37-.38-2.048-1.995-1.17-3.212 1.666-2.305 4.463-3.8 7.609-3.8Zm0 2c-2.51 0-4.702 1.191-5.987 2.971-.01.015-.012.024-.012.024 0 .003 0 .01.004.02s.012.023.024.035c.012.01.032.025.068.035C10.297 18.585 12.33 19 15 19c2.674 0 4.7-.413 5.895-.744a.182.182 0 0 0 .076-.038.096.096 0 0 0 .025-.038.044.044 0 0 0 .004-.017s0-.008-.012-.024c-1.285-1.78-3.478-2.972-5.989-2.972Z" />
+</svg></div>
+      `;
+      previewReelsTab.style.display = '';
+    }
+  }
+
+  viewModePills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      viewModePills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      renderActionButtons(pill.dataset.mode);
     });
   });
 
@@ -168,20 +202,75 @@
   renderHighlightsEditor();
   renderHighlightsPreview();
 
-  // ============ TOGGLE MOSTRAR/OCULTAR POSTS ============
+  // ============ GRID DE POSTS DINÁMICO ============
+  let posts = [];
+  let nextPostId = 1;
+  let draggedPostId = null;
+
   const showPostsToggle = document.getElementById('showPostsToggle');
   const previewPostsArea = document.getElementById('preview-posts-area');
+  const postsFieldGroup = document.getElementById('postsFieldGroup');
+  const postsList = document.getElementById('postsList');
+  const postInput = document.getElementById('postInput');
+  const addPostBtn = document.getElementById('addPostBtn');
+
+  function renderPostsEditor() {
+    postsList.innerHTML = '';
+    posts.forEach((p, idx) => {
+      const item = document.createElement('div');
+      item.className = 'post-item';
+      item.draggable = true;
+      item.dataset.id = p.id;
+      item.innerHTML = `
+        <img src="${p.img}" alt="post ${idx + 1}">
+        <span class="post-item-order">${idx + 1}</span>
+        <button class="post-item-remove" data-id="${p.id}" title="Remove">×</button>
+      `;
+
+      item.addEventListener('dragstart', () => {
+        draggedPostId = p.id;
+        item.classList.add('dragging');
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+        draggedPostId = null;
+        document.querySelectorAll('.post-item').forEach(el => el.classList.remove('drag-over'));
+      });
+      item.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        item.classList.add('drag-over');
+      });
+      item.addEventListener('dragleave', () => {
+        item.classList.remove('drag-over');
+      });
+      item.addEventListener('drop', (e) => {
+        e.preventDefault();
+        item.classList.remove('drag-over');
+        if (draggedPostId === null || draggedPostId === p.id) return;
+        const fromIdx = posts.findIndex(x => x.id === draggedPostId);
+        const toIdx = posts.findIndex(x => x.id === p.id);
+        const [moved] = posts.splice(fromIdx, 1);
+        posts.splice(toIdx, 0, moved);
+        renderPostsEditor();
+        renderPostsArea();
+      });
+
+      postsList.appendChild(item);
+    });
+
+    document.querySelectorAll('.post-item-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = parseInt(e.target.dataset.id);
+        posts = posts.filter(x => x.id !== id);
+        renderPostsEditor();
+        renderPostsArea();
+      });
+    });
+  }
 
   function renderPostsArea() {
-    if (showPostsToggle.checked) {
-      previewPostsArea.innerHTML = `
-        <div class="ig-grid">
-          <div></div><div></div><div></div>
-          <div></div><div></div><div></div>
-          <div></div><div></div><div></div>
-        </div>
-      `;
-    } else {
+    if (!showPostsToggle.checked || posts.length === 0) {
       previewPostsArea.innerHTML = `
         <div class="no-posts-block">
           <div class="no-posts-icon">
@@ -190,10 +279,43 @@
           <h3>No Posts Yet</h3>
         </div>
       `;
+      return;
     }
+
+    const cellsHtml = posts.map(p => `<div><img src="${p.img}" alt="post"></div>`).join('');
+    previewPostsArea.innerHTML = `<div class="ig-grid">${cellsHtml}</div>`;
   }
 
-  showPostsToggle.addEventListener('change', renderPostsArea);
+  addPostBtn.addEventListener('click', () => postInput.click());
+
+  postInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    let remaining = files.length;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        posts.push({ id: nextPostId++, img: ev.target.result });
+        remaining--;
+        if (remaining === 0) {
+          renderPostsEditor();
+          renderPostsArea();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    postInput.value = '';
+  });
+
+  showPostsToggle.addEventListener('change', () => {
+    postsFieldGroup.style.display = showPostsToggle.checked ? '' : 'none';
+    renderPostsArea();
+  });
+
+  postsFieldGroup.style.display = showPostsToggle.checked ? '' : 'none';
+  renderPostsEditor();
   renderPostsArea();
 
   // ============ DESCARGAR CAPTURA ============
